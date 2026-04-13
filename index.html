@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>メンズクリア カウンセリングナビツール</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+/* ===== RESET & BASE ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-family:'Noto Sans JP',sans-serif;font-size:16px;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{background:#F3F4F6;color:#374151;min-height:100vh;-webkit-font-smoothing:antialiased}
+button{cursor:pointer;font-family:inherit;border:none;background:none}
+input,select,textarea{font-family:inherit}
+
+/* ===== LAYOUT ===== */
+.app-container{max-width:480px;margin:0 auto;min-height:100vh;background:#fff;position:relative;overflow-x:hidden}
+.header{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid #E5E7EB;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+.header-logo{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700;color:#2563EB}
+.header-logo i{font-size:22px}
+.header-badge{font-size:12px;color:#6B7280;display:flex;align-items:center;gap:4px}
+.main-content{padding:16px;padding-bottom:100px}
+
+/* ===== PROGRESS BAR ===== */
+.progress-bar{display:flex;align-items:center;gap:2px;padding:8px 16px;background:#F9FAFB;border-bottom:1px solid #E5E7EB;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.progress-bar::-webkit-scrollbar{display:none}
+.progress-step{display:flex;flex-direction:column;align-items:center;min-width:44px;gap:2px}
+.progress-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;transition:all .3s}
+.progress-dot.active{background:#2563EB;color:#fff}
+.progress-dot.completed{background:#059669;color:#fff}
+.progress-dot.inactive{background:#E5E7EB;color:#9CA3AF}
+.progress-label{font-size:9px;color:#6B7280;white-space:nowrap}
+.progress-line{flex:1;height:2px;background:#E5E7EB;min-width:8px}
+.progress-line.completed{background:#059669}
+
+/* ===== STEP CONTAINER ===== */
+.step{display:none;animation:fadeIn .3s ease}
+.step.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===== CARDS ===== */
+.card{background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.card-icon{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.card-icon.blue{background:#DBEAFE;color:#2563EB}
+.card-icon.green{background:#D1FAE5;color:#059669}
+.card-icon.red{background:#FEE2E2;color:#DC2626}
+.card-icon.orange{background:#FFEDD5;color:#D97706}
+.card-title{font-size:16px;font-weight:700;color:#1F2937}
+.card-desc{font-size:13px;color:#6B7280;line-height:1.6}
+
+/* ===== SELECTION CARDS ===== */
+.select-card{border:2px solid #E5E7EB;border-radius:12px;padding:14px 16px;margin-bottom:8px;display:flex;align-items:center;gap:12px;transition:all .2s;cursor:pointer;background:#fff}
+.select-card:hover{border-color:#93C5FD;background:#F5FAFF}
+.select-card.selected{border-color:#2563EB;background:#EFF6FF;box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.select-card .check{width:24px;height:24px;border-radius:50%;border:2px solid #D1D5DB;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;font-size:12px;color:transparent}
+.select-card.selected .check{border-color:#2563EB;background:#2563EB;color:#fff}
+.select-card-icon{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.select-card-content{flex:1;min-width:0}
+.select-card-label{font-size:15px;font-weight:600;color:#1F2937}
+.select-card-sub{font-size:12px;color:#6B7280;margin-top:2px}
+
+/* ===== MULTI-SELECT (CHECKBOX STYLE) ===== */
+.multi-card{border:2px solid #E5E7EB;border-radius:10px;padding:12px 14px;margin-bottom:6px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .2s;background:#fff}
+.multi-card:hover{border-color:#93C5FD}
+.multi-card.selected{border-color:#2563EB;background:#EFF6FF}
+.multi-card .checkbox{width:20px;height:20px;border-radius:4px;border:2px solid #D1D5DB;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:11px;color:transparent;transition:all .2s}
+.multi-card.selected .checkbox{border-color:#2563EB;background:#2563EB;color:#fff}
+
+/* ===== BUTTONS ===== */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border-radius:12px;font-size:15px;font-weight:700;transition:all .2s}
+.btn-primary{background:#2563EB;color:#fff}
+.btn-primary:hover{background:#1D4ED8}
+.btn-primary:disabled{background:#93C5FD;cursor:not-allowed}
+.btn-secondary{background:#F3F4F6;color:#374151;border:1px solid #E5E7EB}
+.btn-secondary:hover{background:#E5E7EB}
+.btn-green{background:#059669;color:#fff}
+.btn-green:hover{background:#047857}
+.btn-orange{background:#D97706;color:#fff}
+.btn-orange:hover{background:#B45309}
+.btn-back{background:transparent;color:#6B7280;font-size:14px;font-weight:500;padding:10px}
+
+/* ===== SECTION TITLE ===== */
+.section-title{font-size:18px;font-weight:700;color:#1F2937;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.section-title i{color:#2563EB}
+.section-subtitle{font-size:13px;color:#6B7280;margin-bottom:16px;line-height:1.6}
+.step-badge{display:inline-flex;align-items:center;gap:4px;background:#EFF6FF;color:#2563EB;font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;margin-bottom:8px}
+
+/* ===== DEEP DIVE CARDS (AGE/CONCERN SPECIFIC) ===== */
+.deep-card{background:#FFFAF0;border:1px solid #FED7AA;border-radius:10px;padding:14px;margin-bottom:8px}
+.deep-card.blue-bg{background:#F5FAFF;border-color:#BFDBFE}
+.deep-card.green-bg{background:#F6FDF9;border-color:#A7F3D0}
+.deep-card.red-bg{background:#FFFAFA;border-color:#FECACA}
+.deep-card-title{font-size:13px;font-weight:700;margin-bottom:4px}
+.deep-card-text{font-size:12px;color:#4B5563;line-height:1.6}
+
+/* ===== BADGE ===== */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:600}
+.badge-blue{background:#DBEAFE;color:#1E3A8A}
+.badge-green{background:#D1FAE5;color:#064E3B}
+.badge-red{background:#FEE2E2;color:#7F1D1D}
+.badge-orange{background:#FFEDD5;color:#78350F}
+
+/* ===== PLAN CARDS (松竹梅) ===== */
+.plan-card{border:2px solid #E5E7EB;border-radius:14px;padding:16px;margin-bottom:12px;cursor:pointer;transition:all .3s;position:relative}
+.plan-card:hover{border-color:#93C5FD}
+.plan-card.selected{border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,.2)}
+.plan-card.premium{background:linear-gradient(135deg,#FFFBEB,#FEF3C7);border-color:#F59E0B}
+.plan-card.premium.selected{border-color:#D97706;box-shadow:0 0 0 3px rgba(217,119,6,.25)}
+.plan-card.recommended{border-color:#2563EB;border-width:3px;transform:scale(1.02)}
+.plan-card-badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);padding:4px 14px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap}
+.plan-card-badge.gold{background:linear-gradient(135deg,#F59E0B,#D97706);color:#fff}
+.plan-card-badge.blue{background:#2563EB;color:#fff}
+.plan-card-badge.gray{background:#6B7280;color:#fff}
+.plan-name{font-size:16px;font-weight:700;margin-top:8px}
+.plan-price{font-size:24px;font-weight:900;color:#2563EB;margin:8px 0}
+.plan-price.gold{color:#D97706}
+.plan-features{list-style:none;padding:0}
+.plan-features li{font-size:12px;color:#4B5563;padding:3px 0;display:flex;align-items:center;gap:6px}
+.plan-features li i{color:#059669;font-size:11px}
+.plan-reason{background:#F0F9FF;border-radius:8px;padding:10px;margin-top:10px;font-size:12px;color:#1E3A8A;line-height:1.5}
+.plan-reason i{color:#2563EB;margin-right:4px}
+
+/* ===== CONFETTI ===== */
+.confetti-container{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;overflow:hidden}
+.confetti-piece{position:absolute;width:10px;height:10px;opacity:0;animation:confettiFall 2.2s ease-out forwards}
+@keyframes confettiFall{0%{opacity:1;transform:translateY(-20px) rotate(0deg) scale(1)}50%{opacity:1}100%{opacity:0;transform:translateY(100vh) rotate(720deg) scale(.3)}}
+
+/* ===== ANALYSIS ANIMATION ===== */
+.analysis-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);z-index:100;display:flex;align-items:center;justify-content:center}
+.analysis-box{background:#fff;border-radius:16px;padding:32px;text-align:center;max-width:320px;width:90%}
+.analysis-spinner{width:48px;height:48px;border:4px solid #E5E7EB;border-top-color:#2563EB;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.analysis-text{font-size:14px;font-weight:600;color:#374151}
+.analysis-step{font-size:12px;color:#6B7280;margin-top:4px}
+
+/* ===== BRANCH CARDS ===== */
+.branch-card{border-radius:14px;padding:20px;margin-bottom:12px;cursor:pointer;transition:all .2s;text-align:center}
+.branch-card.primary{background:linear-gradient(135deg,#059669,#047857);color:#fff;box-shadow:0 4px 12px rgba(5,150,105,.3);animation:ctaPulse 2s ease-in-out infinite}
+.branch-card.secondary{border:2px dashed #D1D5DB;color:#6B7280;background:#F9FAFB}
+.branch-card.secondary:hover{border-color:#9CA3AF;background:#F3F4F6}
+.branch-card-title{font-size:16px;font-weight:700;margin-bottom:4px}
+.branch-card-sub{font-size:12px;opacity:.8}
+@keyframes ctaPulse{0%,100%{box-shadow:0 4px 12px rgba(5,150,105,.3)}50%{box-shadow:0 4px 24px rgba(5,150,105,.5)}}
+
+/* ===== SUMMARY TABLE ===== */
+.summary-table{width:100%;border-collapse:collapse}
+.summary-table th,.summary-table td{padding:10px 12px;text-align:left;font-size:13px;border-bottom:1px solid #E5E7EB}
+.summary-table th{background:#F9FAFB;font-weight:600;color:#6B7280;font-size:11px}
+.summary-table .total-row{font-weight:700;font-size:15px;color:#1F2937;background:#EFF6FF}
+.summary-table .discount{color:#059669}
+
+/* ===== ACCORDION ===== */
+.accordion-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;cursor:pointer;border:1px solid #E5E7EB;border-radius:10px;background:#fff;margin-bottom:4px;transition:all .2s}
+.accordion-header:hover{background:#F9FAFB}
+.accordion-header.open{border-radius:10px 10px 0 0;border-bottom:none;background:#F0F9FF}
+.accordion-body{border:1px solid #E5E7EB;border-top:none;border-radius:0 0 10px 10px;padding:16px;margin-bottom:8px;display:none;animation:fadeIn .3s}
+.accordion-body.open{display:block}
+.accordion-chevron{transition:transform .2s}
+.accordion-header.open .accordion-chevron{transform:rotate(180deg)}
+
+/* ===== VISIT PACE ===== */
+.pace-option{border:2px solid #E5E7EB;border-radius:10px;padding:14px;margin-bottom:8px;cursor:pointer;transition:all .2s;text-align:center}
+.pace-option:hover{border-color:#93C5FD}
+.pace-option.selected{border-color:#2563EB;background:#EFF6FF}
+
+/* ===== TANBUUI CATEGORY ===== */
+.tanbuui-cat{margin-bottom:16px}
+.tanbuui-cat-title{font-size:14px;font-weight:700;color:#1F2937;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.tanbuui-item{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border:1px solid #E5E7EB;border-radius:8px;margin-bottom:4px;background:#fff}
+.tanbuui-item-left{display:flex;align-items:center;gap:8px}
+.tanbuui-sessions{display:flex;gap:4px}
+.tanbuui-sessions button{padding:4px 10px;border-radius:6px;font-size:12px;font-weight:600;border:1px solid #E5E7EB;background:#fff;transition:all .2s}
+.tanbuui-sessions button.active{background:#2563EB;color:#fff;border-color:#2563EB}
+
+/* ===== FLOATING SUMMARY ===== */
+.floating-summary{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid #E5E7EB;padding:12px 16px;z-index:40;box-shadow:0 -2px 10px rgba(0,0,0,.08)}
+.floating-total{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.floating-total-label{font-size:13px;color:#6B7280}
+.floating-total-amount{font-size:20px;font-weight:900;color:#2563EB}
+
+/* ===== MISC ===== */
+.divider{height:1px;background:#E5E7EB;margin:16px 0}
+.text-center{text-align:center}
+.text-sm{font-size:13px}
+.text-xs{font-size:11px}
+.text-gray{color:#6B7280}
+.text-blue{color:#2563EB}
+.text-green{color:#059669}
+.text-red{color:#DC2626}
+.text-bold{font-weight:700}
+.mt-2{margin-top:8px}
+.mt-3{margin-top:12px}
+.mt-4{margin-top:16px}
+.mb-2{margin-bottom:8px}
+.mb-3{margin-bottom:12px}
+.mb-4{margin-bottom:16px}
+.gap-2{gap:8px}
+.flex{display:flex}
+.flex-col{flex-direction:column}
+.items-center{align-items:center}
+.justify-between{justify-content:space-between}
+.w-full{width:100%}
+.hidden{display:none!important}
+
+/* ===== GLOW EFFECTS ===== */
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 8px rgba(37,99,235,.2)}50%{box-shadow:0 0 20px rgba(37,99,235,.4)}}
+@keyframes goldShimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+.gold-shimmer{background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.4) 50%,transparent 100%);background-size:200% 100%;animation:goldShimmer 3s linear infinite}
+
+/* ===== PLAN ANIMATION ===== */
+@keyframes planSlideIn{from{opacity:0;transform:translateY(24px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+.plan-animate{animation:planSlideIn .5s ease forwards;opacity:0}
+</style>
+</head>
+<body>
+<div class="app-container" id="app">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-logo">
+      <i class="fas fa-spa"></i>
+      <span>MEN'S クリア</span>
+    </div>
+    <div class="header-badge">
+      <i class="fas fa-robot"></i>
+      カウンセリング
+    </div>
+  </div>
+
+  <!-- PROGRESS BAR -->
+  <div class="progress-bar" id="progressBar"></div>
+
+  <!-- STEPS CONTAINER -->
+  <div class="main-content" id="stepsContainer"></div>
+
+  <!-- FLOATING SUMMARY -->
+  <div class="floating-summary" id="floatingSummary" style="display:none">
+    <div class="floating-total">
+      <span class="floating-total-label">合計（税込）</span>
+      <span class="floating-total-amount" id="floatingTotal">¥0</span>
+    </div>
+    <button class="btn btn-primary" onclick="goToStep('summary')">
+      <i class="fas fa-clipboard-check"></i> 最終確認へ
+    </button>
+  </div>
+</div>
+
+<script>
+/* ================================================================
+   メンズクリア カウンセリングナビ — Standalone HTML Version
+   ================================================================ */
+
+// ===== PRICE DATA =====
+const OTAMESHI_PLANS = [
+  { sessions: 1, total: 980, isSpecial: true, label: '初回限定お試し' },
+  { sessions: 3, total: 7800, isSpecial: true, label: '初回限定3回お試し' },
+];
+
+const HIGE_3PARTS = {
+  id: 'hige_3parts', name: 'ヒゲ3部位プラン', description: '鼻下・口下・あごの3部位', icon: 'fa-face-smile',
+  prices: [{ sessions: 6, total: 50000, monthly: 3600 }, { sessions: 12, total: 90000, monthly: 7300 }]
+};
+const HIGE_FULL = {
+  id: 'hige_full', name: 'ヒゲ全体プラン', description: '鼻下・口下・あご・頬・もみあげ・首まで顔全体', icon: 'fa-face-grin-wide',
+  prices: [{ sessions: 6, total: 68000, monthly: 5200 }, { sessions: 12, total: 122400, monthly: 10200 }]
+};
+const ZENSHIN = {
+  id: 'zenshin', name: '全身脱毛プラン', description: '全身（VIO・お尻除く）', icon: 'fa-person',
+  prices: [{ sessions: 3, total: 90000, monthly: 3600 }, { sessions: 6, total: 171000, monthly: 7900 }, { sessions: 12, total: 324000, monthly: 15500 }]
+};
+const VIO_OSHIRI = {
+  id: 'vio_oshiri', name: 'VIOお尻プラン', description: 'V・I・O・お尻のセット', icon: 'fa-shield-halved',
+  prices: [{ sessions: 3, total: 40000, monthly: 2700 }, { sessions: 6, total: 76000, monthly: 3600 }, { sessions: 12, total: 144000, monthly: 12200 }]
+};
+const ZENSHIN_VIO = {
+  id: 'zenshin_vio', name: '全身＋VIOセット', description: '全身＋VIO・お尻の完全セット', icon: 'fa-user-shield',
+  prices: [{ sessions: 3, total: 130000, monthly: 6300 }, { sessions: 6, total: 247000, monthly: 11500 }, { sessions: 12, total: 468000, monthly: 27700 }]
+};
+const HIGE_TANBUUI = { id: 'hige_tanbuui', name: 'ヒゲ単部位', prices: [{ sessions: 6, total: 36000 }, { sessions: 12, total: 64800 }] };
+const KUBI_TANBUUI = { id: 'kubi_tanbuui', name: '首単体', prices: [{ sessions: 6, total: 48000 }, { sessions: 12, total: 75400 }] };
+const BODY_TANBUUI = { id: 'body_tanbuui', name: 'ボディ単部位', prices: [{ sessions: 3, total: 22000 }, { sessions: 6, total: 41800 }, { sessions: 12, total: 79200 }] };
+const HIZAUE_TANBUUI = { id: 'hizaue_tanbuui', name: 'ひざ上単部位', prices: [{ sessions: 3, total: 22000 }, { sessions: 6, total: 64800 }, { sessions: 12, total: 79200 }] };
+const VIO_TANBUUI = { id: 'vio_tanbuui', name: 'VIO・お尻 単部位', prices: [{ sessions: 3, total: 22000 }, { sessions: 6, total: 41800 }, { sessions: 12, total: 79200 }] };
+const UDE_SET = { id: 'ude_set', name: '腕セット', prices: [{ sessions: 3, total: 42000 }, { sessions: 6, total: 79800 }, { sessions: 12, total: 151200 }] };
+const KAHANSHIN_SET = { id: 'kahanshin_set', name: '下半身セット', prices: [{ sessions: 3, total: 42000 }, { sessions: 6, total: 79800 }, { sessions: 12, total: 151200 }] };
+
+const SET_DISCOUNT_RATE = 0.10;
+
+const TANBUUI_CATEGORIES = [
+  { category: 'ヒゲ単部位', icon: 'fa-face-smile', plans: [
+    { label: '鼻下', plan: HIGE_TANBUUI },{ label: '口下', plan: HIGE_TANBUUI },{ label: 'あご', plan: HIGE_TANBUUI },
+    { label: '頬', plan: HIGE_TANBUUI },{ label: 'もみあげ', plan: HIGE_TANBUUI },{ label: '首', plan: KUBI_TANBUUI }
+  ]},
+  { category: 'ボディ単部位', icon: 'fa-person', plans: [
+    { label: '胸', plan: BODY_TANBUUI },{ label: '腹', plan: BODY_TANBUUI },{ label: '脇', plan: BODY_TANBUUI },
+    { label: '手の甲と指', plan: BODY_TANBUUI },{ label: 'ひざ上', plan: HIZAUE_TANBUUI },{ label: 'ひざ下', plan: BODY_TANBUUI },{ label: '足の甲と指', plan: BODY_TANBUUI }
+  ]},
+  { category: 'VIO・お尻 単部位', icon: 'fa-shield-halved', plans: [
+    { label: 'Vライン', plan: VIO_TANBUUI },{ label: 'Iライン', plan: VIO_TANBUUI },{ label: 'Oライン', plan: VIO_TANBUUI },{ label: 'お尻', plan: VIO_TANBUUI }
+  ]},
+  { category: 'セット部位', icon: 'fa-layer-group', plans: [
+    { label: '腕セット', plan: UDE_SET },{ label: '下半身セット', plan: KAHANSHIN_SET }
+  ]}
+];
+
+// ===== STEPS DEFINITION =====
+const STEPS = [
+  { id: 'intro', label: 'お客様情報', icon: 'fa-user' },
+  { id: 'concerns', label: 'お悩み・理想', icon: 'fa-comment-dots' },
+  { id: 'esthe_vs_medical', label: 'エステ vs 医療', icon: 'fa-scale-balanced' },
+  { id: 'clear_pro', label: 'クリアプロ', icon: 'fa-microchip' },
+  { id: 'body_parts_explain', label: '照射パーツ', icon: 'fa-hand-pointer' },
+  { id: 'hige_area', label: 'ヒゲ範囲', icon: 'fa-face-smile' },
+  { id: 'otameshi', label: 'お試し体験', icon: 'fa-star' },
+  { id: 'simulator', label: 'AI診断', icon: 'fa-wand-magic-sparkles' },
+  { id: 'desired_parts', label: '希望部位', icon: 'fa-hand-pointer' },
+  { id: 'hige_plan', label: 'ヒゲプラン', icon: 'fa-list-check' },
+  { id: 'body_interest', label: '全身・VIO', icon: 'fa-person' },
+  { id: 'body_plan', label: 'セットプラン', icon: 'fa-layer-group' },
+  { id: 'tanbuui', label: '単部位', icon: 'fa-crosshairs' },
+  { id: 'summary', label: '最終確認', icon: 'fa-clipboard-check' },
+  { id: 'confirm_dial', label: '申込前確認', icon: 'fa-phone' },
+];
+
+// ===== OPTIONS DATA =====
+const AGE_OPTIONS = [
+  { id: 'young_teen', label: '10代後半〜20代前半', sub: '就活・第一印象アップ', icon: 'fa-graduation-cap', group: 'young' },
+  { id: 'young_late', label: '20代後半〜30代', sub: '毎日の髭剃りが習慣化', icon: 'fa-briefcase', group: 'young' },
+  { id: 'middle', label: '40代以上', sub: '長年の自己処理でダメージ蓄積', icon: 'fa-gem', group: 'senior' },
+];
+const ATTRIBUTE_OPTIONS = [
+  { id: 'student', label: '学生', icon: 'fa-user-graduate' },
+  { id: 'married', label: '既婚', icon: 'fa-ring' },
+  { id: 'single', label: '未婚（社会人）', icon: 'fa-user' },
+];
+const CONCERN_OPTIONS = [
+  { id: 'morning', label: '朝の髭剃りが面倒', icon: 'fa-clock' },
+  { id: 'skin', label: 'カミソリ負け・肌荒れ', icon: 'fa-face-frown' },
+  { id: 'blue', label: '青ヒゲが気になる', icon: 'fa-eye' },
+  { id: 'clean', label: '清潔感をアップしたい', icon: 'fa-wand-magic-sparkles' },
+  { id: 'body_hair', label: '体毛が気になる', icon: 'fa-shirt' },
+  { id: 'vio', label: 'VIO・デリケートゾーン', icon: 'fa-shield-halved' },
+  { id: 'cost', label: 'カミソリ代を節約したい', icon: 'fa-coins' },
+  { id: 'other', label: 'その他', icon: 'fa-comment' },
+];
+const IDEAL_OPTIONS = [
+  { id: 'no_shave', label: '自己処理ゼロ', icon: 'fa-hand' },
+  { id: 'reduce', label: '毛量を減らしたい', icon: 'fa-arrow-down' },
+  { id: 'speed_down', label: '伸びるスピードを遅く', icon: 'fa-gauge-simple' },
+  { id: 'smooth', label: 'ツルツルにしたい', icon: 'fa-star' },
+  { id: 'natural', label: 'ナチュラルに整えたい', icon: 'fa-leaf' },
+];
+const FREQ_OPTIONS = [
+  { id: 'daily', label: '毎日', icon: 'fa-calendar-day' },
+  { id: 'every_2_3', label: '2〜3日に1回', icon: 'fa-calendar-week' },
+  { id: 'weekly', label: '週に1回くらい', icon: 'fa-calendar' },
+  { id: 'less', label: 'それよりも少ない頻度', icon: 'fa-calendar-xmark' },
+];
+const METHOD_OPTIONS = [
+  { id: 'razor', label: 'T字カミソリ', icon: 'fa-scissors' },
+  { id: 'electric', label: '電動シェーバー', icon: 'fa-bolt' },
+  { id: 'cream', label: '除毛クリーム', icon: 'fa-pump-soap' },
+  { id: 'other_method', label: 'その他', icon: 'fa-ellipsis' },
+];
+const HAIR_CHANGE_OPTIONS = [
+  { id: 'faster', label: '生えるスピードが早くなった', icon: 'fa-forward-fast' },
+  { id: 'wider', label: '生える場所が増えてきた', icon: 'fa-expand' },
+  { id: 'more_shave', label: '剃る回数が増えた', icon: 'fa-repeat' },
+  { id: 'thicker', label: '毛が太くなってきたように感じる', icon: 'fa-up-right-and-down-left-from-center' },
+  { id: 'bluer', label: '青みが増えたように感じる', icon: 'fa-droplet' },
+];
+const DESIRED_PARTS_OPTIONS = [
+  { id: 'hige', label: 'ヒゲ脱毛', icon: 'fa-face-smile', color: '#2563EB' },
+  { id: 'zenshin', label: '全身脱毛', icon: 'fa-person', color: '#059669' },
+  { id: 'vio', label: 'VIO・お尻', icon: 'fa-shield-halved', color: '#D97706' },
+  { id: 'ude', label: '腕セット（上半身）', icon: 'fa-hand', color: '#7C3AED' },
+  { id: 'kahanshin', label: '下半身セット', icon: 'fa-shoe-prints', color: '#0891B2' },
+  { id: 'tanbuui', label: '単部位（個別選択）', icon: 'fa-crosshairs', color: '#6B7280' },
+];
+
+// ===== STATE =====
+let state = {
+  currentStep: 'intro',
+  stepHistory: [],
+  ageGroup: null,
+  ageId: null,
+  isStudent: false,
+  isMarried: false,
+  attribute: null,
+  concerns: [],
+  ideals: [],
+  otherConcern: '',
+  shavingFrequency: null,
+  shavingMethod: null,
+  hairChanges: [],
+  higePlanType: null,
+  higeSessions: null,
+  otameshiType: null,
+  hasBodyInterest: false,
+  bodyPlanType: null,
+  bodySessions: null,
+  tanbuuiSelections: [],
+  desiredParts: [],
+  selectedTanbuuiParts: [],
+  selectedAiPlan: null,
+  showAiPlans: false,
+  aiPlans: null,
+  bodyInterestSet: false,
+};
+
+// ===== UTILITY FUNCTIONS =====
+function formatPrice(n) { return '¥' + n.toLocaleString('ja-JP'); }
+function getTotalPrice(plan, sessions) {
+  const e = plan.prices.find(p => p.sessions === sessions);
+  return e ? e.total : 0;
+}
+function getSafePrice(plan, sessions) {
+  let e = plan.prices.find(p => p.sessions === sessions);
+  if (e) return e.total;
+  const sorted = [...plan.prices].sort((a,b) => a.sessions - b.sessions);
+  e = sorted.find(p => p.sessions >= sessions) || sorted[sorted.length - 1];
+  return e ? e.total : 0;
+}
+function getMonthly(plan, sessions) {
+  const e = plan.prices.find(p => p.sessions === sessions);
+  return e ? e.monthly : null;
+}
+
+function calcTotals() {
+  let otameshiTotal = 0;
+  if (state.otameshiType) {
+    const e = OTAMESHI_PLANS.find(p => p.sessions === state.otameshiType);
+    if (e) otameshiTotal = e.total;
+  }
+  let contractTotal = 0;
+  let contractCount = 0;
+  if (state.higePlanType && state.higeSessions) {
+    const plan = state.higePlanType === '3parts' ? HIGE_3PARTS : HIGE_FULL;
+    contractTotal += getTotalPrice(plan, state.higeSessions);
+    contractCount++;
+  }
+  if (state.hasBodyInterest && state.bodyPlanType && state.bodySessions) {
+    let plan = null;
+    if (state.bodyPlanType === 'zenshin') plan = ZENSHIN;
+    else if (state.bodyPlanType === 'vio_oshiri') plan = VIO_OSHIRI;
+    else if (state.bodyPlanType === 'zenshin_vio') plan = ZENSHIN_VIO;
+    if (plan) { contractTotal += getTotalPrice(plan, state.bodySessions); contractCount++; }
+  }
+  let tanbuuiTotal = state.tanbuuiSelections.reduce((s, t) => s + t.total, 0);
+  const hasSet = contractCount >= 2;
+  const discount = hasSet ? Math.floor(contractTotal * SET_DISCOUNT_RATE) : 0;
+  const grand = (contractTotal - discount) + tanbuuiTotal + otameshiTotal;
+  return { otameshiTotal, contractTotal, tanbuuiTotal, discount, grand, contractCount };
+}
+
+// ===== NAVIGATION =====
+function goToStep(stepId, extraUpdates) {
+  state.stepHistory.push(state.currentStep);
+  if (extraUpdates) Object.assign(state, extraUpdates);
+  state.currentStep = stepId;
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function goBack() {
+  const prev = state.stepHistory.pop();
+  if (prev) { state.currentStep = prev; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+}
+function resetAll() {
+  state = { currentStep: 'intro', stepHistory: [], ageGroup: null, ageId: null, isStudent: false, isMarried: false, attribute: null, concerns: [], ideals: [], otherConcern: '', shavingFrequency: null, shavingMethod: null, hairChanges: [], higePlanType: null, higeSessions: null, otameshiType: null, hasBodyInterest: false, bodyInterestSet: false, bodyPlanType: null, bodySessions: null, tanbuuiSelections: [], desiredParts: [], selectedTanbuuiParts: [], selectedAiPlan: null, showAiPlans: false, aiPlans: null };
+  render();
+}
+
+// ===== CONFETTI =====
+function showConfetti() {
+  const container = document.createElement('div');
+  container.className = 'confetti-container';
+  const colors = ['#2563EB','#059669','#D97706','#DC2626','#7C3AED','#EC4899','#F59E0B','#06B6D4'];
+  for (let i = 0; i < 40; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + '%';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.width = (6 + Math.random() * 8) + 'px';
+    piece.style.height = (6 + Math.random() * 8) + 'px';
+    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    piece.style.animationDelay = (Math.random() * 0.5) + 's';
+    piece.style.animationDuration = (1.5 + Math.random() * 1) + 's';
+    container.appendChild(piece);
+  }
+  document.body.appendChild(container);
+  setTimeout(() => container.remove(), 3000);
+}
+
+// ===== PROGRESS BAR RENDER =====
+function renderProgressBar() {
+  const bar = document.getElementById('progressBar');
+  const currentIdx = STEPS.findIndex(s => s.id === state.currentStep);
+  let html = '';
+  STEPS.forEach((step, i) => {
+    const cls = i < currentIdx ? 'completed' : i === currentIdx ? 'active' : 'inactive';
+    html += `<div class="progress-step"><div class="progress-dot ${cls}"><i class="fas ${step.icon}"></i></div><div class="progress-label">${step.label}</div></div>`;
+    if (i < STEPS.length - 1) html += `<div class="progress-line ${i < currentIdx ? 'completed' : ''}"></div>`;
+  });
+  bar.innerHTML = html;
+  // Auto-scroll to active
+  setTimeout(() => {
+    const active = bar.querySelector('.progress-dot.active');
+    if (active) active.parentElement.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  }, 100);
+}
+
+// ===== STEP RENDERERS =====
+
+function renderStepIntro() {
+  let html = `<div class="step-badge"><i class="fas fa-user"></i> STEP 1</div>
+    <div class="section-title"><i class="fas fa-user"></i> お客様の情報を教えてください</div>
+    <div class="section-subtitle">年齢層を選択してください</div>`;
+  AGE_OPTIONS.forEach(opt => {
+    const sel = state.ageId === opt.id ? 'selected' : '';
+    html += `<div class="select-card ${sel}" onclick="selectAge('${opt.id}','${opt.group}')">
+      <div class="select-card-icon" style="background:#DBEAFE;color:#2563EB"><i class="fas ${opt.icon}"></i></div>
+      <div class="select-card-content"><div class="select-card-label">${opt.label}</div><div class="select-card-sub">${opt.sub}</div></div>
+      <div class="check"><i class="fas fa-check"></i></div></div>`;
+  });
+  if (state.ageId) {
+    html += `<div class="divider"></div><div class="section-subtitle">ご職業・ご状況</div>`;
+    ATTRIBUTE_OPTIONS.forEach(opt => {
+      const sel = state.attribute === opt.id ? 'selected' : '';
+      html += `<div class="select-card ${sel}" onclick="selectAttribute('${opt.id}')">
+        <div class="select-card-icon" style="background:#D1FAE5;color:#059669"><i class="fas ${opt.icon}"></i></div>
+        <div class="select-card-content"><div class="select-card-label">${opt.label}</div></div>
+        <div class="check"><i class="fas fa-check"></i></div></div>`;
+    });
+  }
+  if (state.attribute) {
+    html += `<div class="mt-4"><button class="btn btn-primary" onclick="goToStep('concerns')"><i class="fas fa-arrow-right"></i> 次へ進む</button></div>`;
+  }
+  return html;
+}
+
+function renderStepConcerns() {
+  let html = `<div class="step-badge"><i class="fas fa-comment-dots"></i> STEP 2</div>
+    <div class="section-title"><i class="fas fa-comment-dots"></i> お悩みを教えてください</div>
+    <div class="section-subtitle">当てはまるものを全て選択してください（複数可）</div>`;
+  CONCERN_OPTIONS.forEach(opt => {
+    const sel = state.concerns.includes(opt.id) ? 'selected' : '';
+    html += `<div class="multi-card ${sel}" onclick="toggleConcern('${opt.id}')">
+      <div class="checkbox"><i class="fas fa-check"></i></div>
+      <i class="fas ${opt.icon}" style="color:#2563EB;font-size:14px"></i>
+      <span style="font-size:14px;font-weight:500">${opt.label}</span></div>`;
+  });
+  if (state.concerns.length > 0) {
+    html += `<div class="divider"></div><div class="section-title"><i class="fas fa-bullseye"></i> 理想の状態を教えてください</div>`;
+    IDEAL_OPTIONS.forEach(opt => {
+      const sel = state.ideals.includes(opt.id) ? 'selected' : '';
+      html += `<div class="multi-card ${sel}" onclick="toggleIdeal('${opt.id}')">
+        <div class="checkbox"><i class="fas fa-check"></i></div>
+        <i class="fas ${opt.icon}" style="color:#059669;font-size:14px"></i>
+        <span style="font-size:14px;font-weight:500">${opt.label}</span></div>`;
+    });
+  }
+  if (state.ideals.length > 0) {
+    html += `<div class="divider"></div><div class="section-title"><i class="fas fa-clock"></i> 自己処理の頻度</div>`;
+    FREQ_OPTIONS.forEach(opt => {
+      const sel = state.shavingFrequency === opt.id ? 'selected' : '';
+      html += `<div class="select-card ${sel}" onclick="setState({shavingFrequency:'${opt.id}'})">
+        <div class="select-card-icon" style="background:#FFEDD5;color:#D97706"><i class="fas ${opt.icon}"></i></div>
+        <div class="select-card-content"><div class="select-card-label">${opt.label}</div></div>
+        <div class="check"><i class="fas fa-check"></i></div></div>`;
+    });
+  }
+  if (state.shavingFrequency) {
+    html += `<div class="mt-4"><button class="btn btn-primary" onclick="goToStep('esthe_vs_medical')"><i class="fas fa-arrow-right"></i> 次へ進む</button></div>`;
+  }
+  html += `<div class="mt-3"><button class="btn btn-back" onclick="goBack()"><i class="fas fa-arrow-left"></i> 戻る</button></div>`;
+  return html;
+}
+
+function renderStepEstheVsMedical() {
+  return `<div class="step-badge"><i class="fas fa-scale-balanced"></i> STEP 3</div>
+    <div class="section-title"><i class="fas fa-scale-balanced"></i> エステ脱毛 vs 医療脱毛</div>
+    <div class="section-subtitle">メンズクリアは「エステ脱毛（光脱毛）」です。医療脱毛との違いをご説明します。</div>
+    <div class="card"><div class="card-header"><div class="card-icon blue"><i class="fas fa-spa"></i></div><div><div class="card-title">エステ脱毛（光脱毛）</div><div class="badge badge-blue">メンズクリアはこちら</div></div></div>
+      <div class="card-desc">・痛みが少ない（温かい程度）<br>・肌への負担が少ない<br>・通いやすい価格帯<br>・回数を重ねて徐々に減毛</div></div>
+    <div class="card"><div class="card-header"><div class="card-icon red"><i class="fas fa-hospital"></i></div><div><div class="card-title">医療脱毛（レーザー）</div></div></div>
+      <div class="card-desc">・痛みが強い（輪ゴムで弾く程度）<br>・肌トラブルのリスクあり<br>・価格が高め<br>・少ない回数で効果</div></div>
+    <div class="card" style="background:#F0F9FF;border-color:#BFDBFE"><div class="card-header"><div class="card-icon green"><i class="fas fa-check-circle"></i></div><div class="card-title">メンズクリアが選ばれる理由</div></div>
+      <div class="card-desc">・<b>痛みの少なさ</b>で続けやすい<br>・<b>通い放題プラン</b>で安心<br>・<b>全国100店舗以上</b>で通いやすい<br>・<b>返金保証制度</b>あり</div></div>
+    <div class="mt-4"><button class="btn btn-primary" onclick="goToStep('clear_pro')"><i class="fas fa-arrow-right"></i> 次へ進む</button></div>
+    <div class="mt-3"><button class="btn btn-back" onclick="goBack()"><i class="fas fa-arrow-left"></i> 戻る</button></div>`;
+}
+
+function renderStepClearPro() {
+  return `<div class="step-badge"><i class="fas fa-microchip"></i> STEP 4</div>
+    <div class="section-title"><i class="fas fa-microchip"></i> クリアプロ（最新脱毛器）</div>
+    <div class="section-subtitle">メンズクリアが導入する最新脱毛器「クリアプロ」の特徴をご紹介します。</div>
+    <div class="card"><div class="card-header"><div class="card-icon blue"><i class="fas fa-bolt"></i></div><div class="card-title">IPL × SHR ハイブリッド方式</div></div>
+      <div class="card-desc">従来のIPL方式に加え、最新のSHR方式を搭載。<b>太い毛にも産毛にも対応</b>できるハイブリッド脱毛器です。</div></div>
+    <div class="card"><div class="card-header"><div class="card-icon green"><i class="fas fa-snowflake"></i></div><div class="card-title">-4°C冷却機能</div></div>
+      <div class="card-desc">照射面が<b>-4°C</b>まで冷却。痛みを大幅に軽減し、肌への負担も最小限に抑えます。</div></div>
+    <div class="card"><div class="card-header"><div class="card-icon orange"><i class="fas fa-gauge-high"></i></div><div class="card-title">高速連射モード</div></div>
+      <div class="card-desc">1秒間に最大<b>6連射</b>。全身脱毛でも<b>約60分</b>で完了。忙しい方でも通いやすい施術時間です。</div></div>
+    <div class="mt-4"><button class="btn btn-primary" onclick="goToStep('body_parts_explain')"><i class="fas fa-arrow-right"></i> 次へ進む</button></div>
+    <div class="mt-3"><button class="btn btn-back" onclick="goBack()"><i class="fas fa-arrow-left"></i> 戻る</button></div>`;
+}
+
+function renderStepBodyPartsExplain() {
+  return `<div class="step-badge"><i class="fas fa-hand-pointer"></i> STEP 5</div>
+    <div class="section-title"><i class="fas fa-hand-pointer"></i> 照射可能パーツのご案内</div>
+    <div class="section-subtitle">メンズクリアでは全身のあらゆる部位に対応しています。</div>
+    <div class="card"><div class="card-header"><div class="card-icon blue"><i class="fas fa-face-smile"></i></div><div class="card-title">ヒゲ（顔）</div></div>
+      <div class="card-desc">鼻下・口下・あご・頬・もみあげ・首の6部位</div></div>
+    <div class="card"><div class="card-header"><div class="card-icon green"><i class="fas fa-person"></i></div><div class="card-title">ボディ（上半身・下半身）</div></div>
+      <div class="card-desc">胸・腹・脇・背中・腕・手の甲と指・ひざ上・ひざ下・足の甲と指</div></div>
+    <div class="card"><div class="card-header"><div class="card-icon orange"><i class="fas fa-shield-halved"></i></div><div class="card-title">VIO・お尻</div></div>
+      <div class="card-desc">Vライン・Iライン・Oライン・お尻</div></div>
+    <div class="mt-4"><button class="btn btn-primary" onclick="goToStep('hige_area')"><i class="fas fa-arrow-right"></i> 次へ進む</button></div>
+    <div class="mt-3"><button class="btn btn-back" onclick="goBack()"><i class="fas fa-arrow-left"></i> 戻る</button></div>`;
+}
+
+function renderStepHigeArea() {
+  let html = `<div class="step-badge"><i class="fas fa-face-smile"></i> STEP 6</div>
+    <div class="section-title"><i class="fas fa-face-smile"></i> ヒゲの気になる範囲は？</div>
+    <div class="section-subtitle">お客様のヒゲの気になる範囲を確認します</div>`;
+  const opts = [
+    { id: '3parts', label: 'ヒゲ3部位', sub: '鼻下・口下・あご', icon: 'fa-face-smile' },
+    { id: 'full', label: 'ヒゲ全体', sub: '鼻下・口下・あご・頬・もみあげ・首', icon: 'fa-face-grin-wide' },
+  ];
+  opts.forEach(opt => {
+    const sel = state.higePlanType === opt.id ? 'selected' : '';
+    html += `<div class="select-card ${sel}" onclick="setState({higePlanType:'${opt.id}'})">
+      <div class="select-card-icon" style="background:#DBEAFE;color:#2563EB"><i class="fas ${opt.icon}"></i></div>
+      <div class="select-card-content"><div class="select-card-label">${opt.label}</div><div class="select-card-sub">${opt.sub}</div></div>
+      <div class="check"><i class="fas fa-check"></i></div></div>`;
+  });
+  if (state.higePlanType) {
+    html += `<div class="mt-4"><button class="btn btn-primary" onclick="goToStep('otameshi')"><i class="fas fa-arrow-right"></i> 次へ進む</button></div>`;
+  }
+  html += `<div class="mt-3"><button class="btn btn-back" onclick="goBack()"><i class="fas fa-arrow-left"></i> 戻る</button></div>`;
+  return html;
+}
+
+function renderStepOtameshi() {
+  let html = `<div class="step-badge"><i class="fas fa-star"></i> STEP 7</div>
+    <div class="section-title"><i class="fas fa-star"></i> まずはお試し体験から</div>
+    <div class="section-subtitle">初回限定のお試しプランをお選びください</div>`;
+  const opts = [
+    { type: 1, label: 'ヒゲお試し1回', price: '¥980', sub: '初回限定・お一人様1回限り', color: '#D97706' },
+    { type: 3, label: 'ヒゲお試し3回', price: '¥7,800', sub: '3回で効果を実感', color: '#059669' },
+  ];
+  opts.forEach(opt => {
+    const sel = state.otameshiType === opt.type ? 'selected' : '';
+    html += `<div class="select-card ${sel}" onclick="setState({otameshiType:${opt.type}})">
+      <div class="select-card-icon" style="background:${opt.color}20;color:${opt.color}"><i class="fas fa-star"></i></div>
+      <div class="select-card-content"><div class="select-card-label">${opt.label}</div><div class="select-card-sub">${opt.sub}</div></div>
+      <div style="font-size:18px;font-weight:900;color:${opt.color}">${opt.price}</div></div>`;
+  });
+  if (state.otameshiType) {
+    html += `<div class="mt-4"><button class="btn btn-primary" onclick="goToStep('simulator')"><i class="fas fa-arrow-right"></i> AIシミュレーターへ</button></div>`;
+  }
+  html += `<div class="mt-3"><button class="btn btn-back" onclick="goBack()"><i class="fas fa-arrow-left"></i> 戻る</button></div>`;
+  return html;
+}
+
+function renderStepSimulator() {
+  return `<div class="step-badge"><i class="fas fa-wand-magic-sparkles"></i> STEP 8</div>
+    <div class="section-title"><i class="fas fa-wand-magic-sparkles"></i> AIシミュレーター</div>
+    <div class="section-subtitle">お客様の肌・毛質の状態をAIで分析します。カウンセラーがタブレットで撮影・分析を行います。</div>
+    <div class="card" style="text-align:center;padding:32px">
+      <div style="font-size:48px;color:#2563EB;margin-bottom:16px"><i class="fas fa-camera"></i></div>
+      <div style="font-size:16px;font-weight:700;margin-bottom:8px">AIシミュレーター分析中</div>
+      <div style="font-size:13px;color:#6B7280">カウンセラーが専用タブレットで<br>お客様の肌・毛質を分析します</div>
+    </div>
+    <div class="mt-4"><button class="btn btn-primary" onclick="goToStep('desired_parts')"><i class="fas fa-arrow-right"></i> 希望部位の確認へ</button></div>
+    <div class="mt-3"><button class="btn btn-back" onclick="goBack()"><i class="fas fa-arrow-left"></i> 戻る</button></div>`;
+}
+
+function renderStepDesiredParts() {
+  let html = `<div class="step-badge"><i class="fas fa-hand-pointer"></i> STEP 9</div>
+    <div class="section-title"><i class="fas fa-hand-pointer"></i> 脱毛希望部位を教えてください</div>
+    <div class="section-subtitle">カウンセラーがお客様にヒアリングしながら希望部位を選択してください（複数可）</div>`;
+  DESIRED_PARTS_OPTIONS.forEach(opt => {
+    const sel = state.desiredParts.includes(opt.id) ? 'selected' : '';
+    html += `<div class="multi-card ${sel}" onclick="toggleDesiredPart('${opt.id}')" style="${sel ? 'border-color:'+opt.color+';background:'+opt.color+'10' : ''}">
+      <div class="checkbox" style="${sel ? 'border-color:'+opt.color+';background:'+opt.color : ''}"><i class="fas fa-check"></i></div>
+      <i class="fas ${opt.icon}" style="color:${opt.color};font-size:16px"></i>
+      <span style="font-size:14px;font-weight:600">${opt.label}</span></div>`;
+  });
+  // 単部位の個別パーツ選択
+  if (state.desiredParts.includes('tanbuui')) {
+    html += `<div class="divider"></div><div class="section-title" style="font-size:15px"><i class="fas fa-crosshairs"></i> 単部位の詳細を選択</div>`;
+    TANBUUI_CATEGORIES.forEach(cat => {
+      html += `<div class="tanbuui-cat"><div class="tanbuui-cat-title"><i class="fas ${cat.icon}"></i> ${cat.category}</div>`;
+      cat.plans.forEach(p => {
+        const sel = state.selectedTanbuuiParts.includes(p.label) ? 'selected' : '';
+        html += `<div class="multi-card ${sel}" onclick="toggleTanbuuiPart('${p.label}')" style="padding:8px 12px">
+          <div class="checkbox"><i class="fas fa-check"></i></div>
+          <span style="font-size:13px">${p.label}</span></div>`;
+      });
+      html += `</div>`;
+    });
+  }
+  // 選択サマリー
+  if (state.desiredParts.length > 0) {
+    html += `<div class="card mt-4" style="background:#F0F9FF;border-color:#BFDBFE"><div style="font-size:13px;font-weight:700;color:#1E3A8A;margin-bottom:6px"><i class="fas fa-list-check"></i> 選択中の部位</div>`;
+    const labels = state.desiredParts.map(id => DESIRED_PARTS_OPTIONS.find(o => o.id === id)?.label).filter(Boolean);
+    html += `<div style="display:flex;flex-wrap:wrap;gap:4px">`;
+    labels.forEach(l => { html += `<span class="badge badge-blue">${l}</span>`; });
+    if (state.selectedTanbuuiParts.length > 0) {
+      state.selectedTanbuuiParts.forEach(l => { html += `<span class="badge badge-orange">${l}</span>`; });
+    }
+    html += `</div></div>`;
+  }
+  const hasParts = state.desiredParts.length > 0;
+  if (hasParts) {
+    html += `<div class="mt-4"><button class="btn btn-primary" onclick="startAiAnalysis()"><i class="fas fa-wand-magic-sparkles"></i> AI診断結果でオススメプランを確認する</button></div>`;
+    html += `<div style="font-size:14px;font-weight:700;color:#374151;text-align:center;margin-top:8px;line-height:1.6">こちらはお客様のヒアリング内容をもとにAIが算出した参考プランです。この後のステップで回数・部位を自由にカスタマイズできます。</div>`;
+  }
+  // AI診断結果表示
+  if (state.showAiPlans && state.aiPlans) {
+    html += renderAiPlans();
+  }
+  html += `<div class="mt-3"><button class="btn btn-back" onclick="goBack()"><i class="fas fa-arrow-left"></i> 戻る</button></div>`;
+  return html;
+}
+
+function renderAiPlans() {
+  var plans = state.aiPlans;
+  var html = '<div class="divider"></div><div class="section-title" style="animation:planSlideIn .5s ease forwards"><i class="fas fa-wand-magic-sparkles" style="color:#D97706"></i> AI診断プラン</div>';
+  plans.forEach(function(plan, i) {
+    var sel = state.selectedAiPlan === i ? 'selected' : '';
+    var isPremium = plan.tier === 'premium';
+    var isRec = plan.tier === 'standard';
+    var cls = isPremium ? 'premium' : isRec ? 'recommended' : '';
+    var delay = (i * 0.25) + 's';
+    html += '<div class="plan-card ' + cls + ' ' + sel + ' plan-animate" style="animation-delay:' + delay + '" onclick="selectAiPlan(' + i + ')">';
+    if (isPremium) html += '<div class="plan-card-badge gold"><i class="fas fa-crown"></i> プレミアム</div>';
+    else if (isRec) html += '<div class="plan-card-badge blue"><i class="fas fa-thumbs-up"></i> あなたにおすすめ</div>';
+    else html += '<div class="plan-card-badge gray">ライト</div>';
+    html += '<div class="plan-name" style="margin-top:12px">' + plan.label + 'プラン</div>';
+    html += '<div style="font-size:12px;color:#6B7280;margin-bottom:4px">' + plan.description + '</div>';
+    html += '<div class="plan-price ' + (isPremium ? 'gold' : '') + '">' + formatPrice(plan.totalPrice) + '</div>';
+    if (plan.monthlyEstimate) html += '<div style="font-size:11px;color:#6B7280;margin-top:-4px;margin-bottom:8px">' + plan.monthlyEstimate + '</div>';
+    // 内訳表示
+    if (plan.items && plan.items.length > 0) {
+      html += '<div style="background:#F9FAFB;border-radius:8px;padding:8px 10px;margin-bottom:8px">';
+      plan.items.forEach(function(item) {
+        html += '<div style="display:flex;justify-content:space-between;font-size:11px;padding:2px 0;color:#4B5563"><span>' + item.name + ' ' + item.sessions + '回</span><span style="font-weight:600">' + formatPrice(item.total) + '</span></div>';
+      });
+      if (plan.items.length >= 2) {
+        html += '<div style="font-size:10px;color:#059669;margin-top:4px"><i class="fas fa-tag"></i> セット割10%OFF適用済み</div>';
+      }
+      html += '</div>';
+    }
+    // 特徴
+    html += '<ul class="plan-features">';
+    plan.features.forEach(function(f) { html += '<li><i class="fas fa-check"></i> ' + f + '</li>'; });
+    html += '</ul>';
+    // おすすめ理由
+    html += '<div class="plan-reason"><div style="font-size:13px;font-weight:700;color:#1E3A8A;margin-bottom:4px"><i class="fas fa-lightbulb" style="color:#F59E0B"></i> ' + plan.reasonTitle + '</div><div style="font-size:12px;color:#374151;line-height:1.5">' + plan.reasonText + '</div></div>';
+    // 将来価値
+    html += '<div style="background:#F6FDF9;border:1px solid #A7F3D0;border-radius:8px;padding:8px 10px;margin-top:8px"><div style="font-size:11px;font-weight:600;color:#064E3B;margin-bottom:2px"><i class="fas ' + plan.futureValueIcon + '" style="color:#059669"></i> 将来価値</div><div style="font-size:11px;color:#374151;line-height:1.5">' + plan.futureValue + '</div></div>';
+    // 悩み解消度プログレスバー
+    if (plan.concernResolution && plan.concernResolution.length > 0) {
+      html += '<div style="margin-top:10px">';
+      html += '<div style="font-size:11px;font-weight:600;color:#374151;margin-bottom:6px"><i class="fas fa-chart-bar" style="color:#2563EB"></i> 悩み解消度</div>';
+      plan.concernResolution.forEach(function(cr) {
+        var barColor = cr.percent >= 90 ? '#059669' : cr.percent >= 70 ? '#2563EB' : '#D97706';
+        html += '<div style="margin-bottom:6px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px"><span style="font-size:11px;color:#4B5563"><i class="fas ' + cr.icon + '" style="color:' + barColor + ';margin-right:4px"></i>' + cr.label + '</span><span style="font-size:11px;font-weight:700;color:' + barColor + '">' + cr.percent + '%</span></div>';
+        html += '<div style="height:6px;background:#E5E7EB;border-radius:3px;overflow:hidden"><div style="height:100%;width:' + cr.percent + '%;background:' + barColor + ';border-radius:3px;transition:width .5s"></div></div></div>';
+      });
+      html += '</div>';
+    }
+    if (sel) html += '<div style="text-align:center;margin-top:10px"><span class="badge badge-blue" style="font-size:13px;padding:6px 16px"><i class="fas fa-check-circle"></i> 選択中</span></div>';
+    html += '</div>';
+  });
+  // 分岐カード
+  if (state.selectedAiPlan !== null) {
+    html += '<div class="mt-4">';
+    html += '<div class="branch-card primary" onclick="goToSummaryFromAi()"><div class="branch-card-title"><i class="fas fa-check-circle"></i> この内容で最終確認へ進む</div><div class="branch-card-sub">選択したプランで最終確認画面へ</div></div>';
+    html += '<div class="branch-card secondary" onclick="goToCustomize()"><div class="branch-card-title"><i class="fas fa-sliders"></i> 回数・部位をカスタマイズする</div><div class="branch-card-sub">回数や部位を細かく調整したい方</div></div>';
+    html += '</div>';
+  }
+  return html;
+}
+
+// ===== AI PLAN GENERATION (FULL VERSION) =====
+
+// 単部位パーツからPlanDataを解決するヘルパー
+function resolveTanbuuiPlan(key) {
+  for (const cat of TANBUUI_CATEGORIES) {
+    for (const p of cat.plans) {
+      if (key === 'tanbuui_' + cat.category + '_' + p.label) return { plan: p.plan, label: p.label };
+    }
+  }
+  return null;
+}
+
+// 単部位パーツのPlanItemを生成
+function buildTanbuuiItems(sessions) {
+  return state.selectedTanbuuiParts.map(function(label) {
+    // ラベルからプランを探す
+    for (const cat of TANBUUI_CATEGORIES) {
+      for (const p of cat.plans) {
+        if (p.label === label) {
+          const safe = getSafePriceObj(p.plan, sessions);
+          return { name: label + '（単部位）', planId: p.plan.id, sessions: safe.sessions, total: safe.total, monthly: safe.monthly };
+        }
+      }
+    }
+    return null;
+  }).filter(function(x) { return x !== null; });
+}
+
+function getSafePriceObj(plan, sessions) {
+  var e = plan.prices.find(function(p) { return p.sessions === sessions; });
+  if (e) return { sessions: e.sessions, total: e.total, monthly: e.monthly || null };
+  var sorted = plan.prices.slice().sort(function(a,b) { return Math.abs(a.sessions - sessions) - Math.abs(b.sessions - sessions); });
+  var fb = sorted[0];
+  return fb ? { sessions: fb.sessions, total: fb.total, monthly: fb.monthly || null } : { sessions: sessions, total: 0, monthly: null };
+}
+
+function getHigherSessions(plan, sessions) {
+  var sorted = plan.prices.slice().sort(function(a,b) { return a.sessions - b.sessions; });
+  var higher = sorted.find(function(p) { return p.sessions > sessions; });
+  if (higher) return { sessions: higher.sessions, total: higher.total, monthly: higher.monthly || null };
+  var max = sorted[sorted.length - 1];
+  return max ? { sessions: max.sessions, total: max.total, monthly: max.monthly || null } : getSafePriceObj(plan, sessions);
+}
+
+function calcMonthlyStr(total) {
+  if (total === 0) return '';
+  return '月々 ' + formatPrice(Math.ceil(total / 36)) + '〜';
+}
+
+function getBaseTier(ageGroup, isStudent, isMarried) {
+  if (ageGroup === 'senior') return 3;
+  if (isStudent) return 3;
+  if (isMarried) return 6;
+  return 6;
+}
+
+function getPlanDataById(id) {
+  switch (id) {
+    case 'hige': return { plan: HIGE_FULL, name: 'ヒゲ全体プラン' };
+    case 'zenshin': return { plan: ZENSHIN, name: '全身脱毛プラン' };
+    case 'vio': return { plan: VIO_OSHIRI, name: 'VIOお尻プラン' };
+    case 'ude': return { plan: UDE_SET, name: '腕セット' };
+    case 'kahanshin': return { plan: KAHANSHIN_SET, name: '下半身セット' };
+    default: return null;
+  }
+}
+
+// 悩み解消度を生成
+function generateConcernResolution(concerns, tier, hasHige, hasBody, hasVio) {
+  var results = [];
+  var mul = tier === 'premium' ? 1.0 : tier === 'standard' ? 0.85 : 0.6;
+  if (concerns.includes('morning') && hasHige) results.push({ label: '朝の髭剃り時間', percent: Math.round(95 * mul), icon: 'fa-clock' });
+  if (concerns.includes('skin') && hasHige) results.push({ label: 'カミソリ負け・肌荒れ', percent: Math.round(90 * mul), icon: 'fa-face-frown' });
+  if (concerns.includes('blue') && hasHige) results.push({ label: '青ヒゲの解消', percent: Math.round(90 * mul), icon: 'fa-eye' });
+  if (concerns.includes('clean')) results.push({ label: '清潔感アップ', percent: Math.round(95 * mul), icon: 'fa-wand-magic-sparkles' });
+  if (concerns.includes('body_hair') && (hasBody || hasVio)) results.push({ label: '体毛の悩み', percent: Math.round(90 * mul), icon: 'fa-shirt' });
+  if (concerns.includes('vio') && hasVio) results.push({ label: 'VIO・デリケートゾーン', percent: Math.round(85 * mul), icon: 'fa-shield-halved' });
+  if (concerns.includes('cost') && hasHige) results.push({ label: 'カミソリ代の節約', percent: Math.round(100 * mul), icon: 'fa-coins' });
+  if (results.length === 0 && hasHige) results.push({ label: '自己処理の負担', percent: Math.round(85 * mul), icon: 'fa-hand' });
+  return results.slice(0, 3);
+}
+
+// 将来価値テキストを生成
+function generateFutureValue(tier, hasHige, hasBody, hasVio, ageGroup) {
+  var yearlyShavingCost = 24000;
+  var yearsOfBenefit = 30;
+  if (tier === 'premium') {
+    var savings = yearlyShavingCost * yearsOfBenefit;
+    if (hasHige && hasBody) return { text: '今後' + yearsOfBenefit + '年間で約' + formatPrice(savings) + 'の自己処理コストを削減。全身の自己処理がほぼゼロになり、肌質も改善', icon: 'fa-gem' };
+    if (hasHige) return { text: '今後' + yearsOfBenefit + '年間で約' + formatPrice(savings) + 'の髭剃りコストを削減。毎朝10分の時短で年間60時間を有効活用', icon: 'fa-gem' };
+    return { text: 'プロフェッショナルな仕上がりで長期的な自己処理コスト' + formatPrice(savings) + 'を削減', icon: 'fa-gem' };
+  }
+  if (tier === 'standard') {
+    var savings2 = yearlyShavingCost * 20;
+    if (hasHige) return { text: '自己処理が週1〜2回に減少。今後20年で約' + formatPrice(savings2) + 'のコスト削減効果', icon: 'fa-chart-line' };
+    return { text: '効果実感後の追加も可能。コスパと効果のバランスが最も優れたプラン', icon: 'fa-chart-line' };
+  }
+  if (hasHige) return { text: 'まずは効果を実感。追加施術で段階的にレベルアップが可能', icon: 'fa-seedling' };
+  return { text: 'お試し感覚でスタート。効果を見てから追加プランを検討できます', icon: 'fa-seedling' };
+}
+
+// おすすめ理由テキストを生成
+function generateReasonText(tier, concerns, ideals, hasHige, hasBody, hasVio, ageGroup, isStudent, isMarried) {
+  if (tier === 'premium') {
+    if (ideals.includes('smooth') || ideals.includes('no_shave')) return { title: '徹底ケアで理想のツルツル肌へ', text: '「自己処理ゼロ」の理想に最も近づけるプラン。回数が多い分、毛根へのアプローチが十分で、仕上がりの満足度が最も高くなります' };
+    if (hasVio && ageGroup === 'senior') return { title: '将来の介護に備えた万全プラン', text: 'VIO脱毛は40〜50代で最も需要が伸びているカテゴリ。将来の介護負担軽減と衛生面の両方をカバーします' };
+    return { title: '最大回数で確実な効果を実現', text: '回数を多く確保することで、毛周期に合わせた施術が可能。1回あたりの単価も最もお得になります' };
+  }
+  if (tier === 'standard') {
+    if (isStudent) return { title: '学生さんに最適なバランスプラン', text: 'お客様の年齢と予算を考慮した最適な回数設定。就活前の清潔感アップにも十分な効果が期待できます' };
+    if (isMarried) return { title: '家計に配慮しつつ効果を実感', text: '必要十分な回数で確実に効果を実感できるプラン。追加施術も可能なので、まずはこの回数からスタートがおすすめです' };
+    if (concerns.includes('morning') || concerns.includes('skin')) return { title: 'お悩み解消に最適なバランス', text: 'お客様のお悩みを解消するのに十分な回数を確保。コストと効果のバランスが最も優れています' };
+    return { title: 'AIが算出した最適バランス', text: 'お客様のヒアリング内容から、効果・コスト・通いやすさを総合的に判断したおすすめプランです' };
+  }
+  if (isStudent) return { title: 'まずは気軽にスタート', text: '学生さんでも始めやすい価格設定。効果を実感してから追加プランを検討できます' };
+  return { title: 'お試し感覚で始められる', text: 'まずは少ない回数で効果を確認。納得してから本格的なプランにステップアップできます' };
+}
+
+function generateAiPlans() {
+  var parts = state.desiredParts;
+  var ageGroup = state.ageGroup;
+  var isStudent = state.isStudent;
+  var isMarried = state.isMarried;
+  var concerns = state.concerns;
+  var ideals = state.ideals;
+  var selectedTanbuui = state.selectedTanbuuiParts;
+  var baseTier = getBaseTier(ageGroup, isStudent, isMarried);
+
+  // 単部位パーツの解析
+  var tanbuuiHigeCount = selectedTanbuui.filter(function(k) { return ['鼻下','口下','あご','頬','もみあげ','首'].includes(k); }).length;
+  var tanbuuiBodyCount = selectedTanbuui.filter(function(k) { return ['胸','腹','脇','手の甲と指','ひざ上','ひざ下','足の甲と指'].includes(k); }).length;
+  var tanbuuiVioCount = selectedTanbuui.filter(function(k) { return ['Vライン','Iライン','Oライン','お尻'].includes(k); }).length;
+  var tanbuuiTotal = selectedTanbuui.length;
+
+  var selectedPlans = parts.filter(function(id) { return id !== 'tanbuui'; }).map(function(id) {
+    return { id: id, data: getPlanDataById(id) };
+  }).filter(function(p) { return p.data !== null; });
+
+  if (selectedPlans.length === 0 && tanbuuiTotal === 0) return [];
+
+  var hasHige = parts.includes('hige') || tanbuuiHigeCount > 0;
+  var hasBody = parts.includes('zenshin') || parts.includes('ude') || parts.includes('kahanshin') || tanbuuiBodyCount > 0;
+  var hasVio = parts.includes('vio') || tanbuuiVioCount > 0;
+
+  var tanbuuiOnlyMode = selectedPlans.length === 0 && tanbuuiTotal > 0;
+
+  // ==== 竹（スタンダード） ====
+  var takeItems;
+  if (tanbuuiOnlyMode) {
+    takeItems = buildTanbuuiItems(baseTier);
+  } else {
+    takeItems = selectedPlans.map(function(p) {
+      var safe = getSafePriceObj(p.data.plan, baseTier);
+      return { name: p.data.name, planId: p.id, sessions: safe.sessions, total: safe.total, monthly: safe.monthly };
+    });
+    if (tanbuuiTotal > 0) takeItems = takeItems.concat(buildTanbuuiItems(baseTier));
+  }
+  var takeSubtotal = takeItems.reduce(function(s, i) { return s + i.total; }, 0);
+  var takeHasSet = takeItems.length >= 2;
+  var takeTotal = takeHasSet ? takeSubtotal - Math.floor(takeSubtotal * SET_DISCOUNT_RATE) : takeSubtotal;
+
+  // ==== 松（プレミアム） ====
+  var matsuItems;
+  if (tanbuuiOnlyMode) {
+    matsuItems = [];
+    if (tanbuuiHigeCount >= 3) {
+      var h = getHigherSessions(HIGE_FULL, baseTier);
+      matsuItems.push({ name: 'ヒゲ全体プラン', planId: 'hige_full', sessions: h.sessions, total: h.total, monthly: h.monthly });
+    } else if (tanbuuiHigeCount >= 1) {
+      var h2 = getHigherSessions(HIGE_3PARTS, baseTier);
+      matsuItems.push({ name: 'ヒゲ３部位プラン', planId: 'hige_3parts', sessions: h2.sessions, total: h2.total, monthly: h2.monthly });
+    }
+    if (tanbuuiBodyCount >= 3) {
+      var h3 = getHigherSessions(ZENSHIN, baseTier);
+      matsuItems.push({ name: '全身脱毛プラン', planId: 'zenshin', sessions: h3.sessions, total: h3.total, monthly: h3.monthly });
+    }
+    if (tanbuuiVioCount >= 2) {
+      var h4 = getHigherSessions(VIO_OSHIRI, baseTier);
+      matsuItems.push({ name: 'VIOお尻プラン', planId: 'vio_oshiri', sessions: h4.sessions, total: h4.total, monthly: h4.monthly });
+    }
+    if (matsuItems.length === 0) matsuItems = buildTanbuuiItems(12);
+  } else {
+    matsuItems = selectedPlans.map(function(p) {
+      var higher = getHigherSessions(p.data.plan, baseTier);
+      return { name: p.data.name, planId: p.id, sessions: higher.sessions, total: higher.total, monthly: higher.monthly };
+    });
+    if (tanbuuiTotal > 0) matsuItems = matsuItems.concat(buildTanbuuiItems(12));
+    if (!hasVio && (hasHige || hasBody)) {
+      var vioSafe = getSafePriceObj(VIO_OSHIRI, baseTier);
+      matsuItems.push({ name: 'VIOお尻プラン', planId: 'vio_oshiri', sessions: vioSafe.sessions, total: vioSafe.total, monthly: vioSafe.monthly });
+    }
+  }
+  var matsuSubtotal = matsuItems.reduce(function(s, i) { return s + i.total; }, 0);
+  var matsuHasSet = matsuItems.length >= 2;
+  var matsuTotal = matsuHasSet ? matsuSubtotal - Math.floor(matsuSubtotal * SET_DISCOUNT_RATE) : matsuSubtotal;
+  var adjustedMatsuItems = matsuItems;
+  if (matsuTotal - takeTotal > 200000) {
+    adjustedMatsuItems = matsuItems.filter(function(i) { return i.planId !== 'vio_oshiri'; });
+    var sub = adjustedMatsuItems.reduce(function(s, i) { return s + i.total; }, 0);
+    matsuTotal = adjustedMatsuItems.length >= 2 ? sub - Math.floor(sub * SET_DISCOUNT_RATE) : sub;
+    if (matsuTotal - takeTotal > 200000) {
+      adjustedMatsuItems = tanbuuiOnlyMode
+        ? buildTanbuuiItems(baseTier === 3 ? 6 : 12)
+        : selectedPlans.map(function(p) {
+            var higher = getHigherSessions(p.data.plan, baseTier);
+            return { name: p.data.name, planId: p.id, sessions: higher.sessions, total: higher.total, monthly: higher.monthly };
+          });
+      var sub2 = adjustedMatsuItems.reduce(function(s, i) { return s + i.total; }, 0);
+      matsuTotal = adjustedMatsuItems.length >= 2 ? sub2 - Math.floor(sub2 * SET_DISCOUNT_RATE) : sub2;
+    }
+  }
+
+  // ==== 梅（ライト） ====
+  var umeItems, umeTotal;
+  if (tanbuuiOnlyMode) {
+    var lightTanbuui = buildTanbuuiItems(Math.max(baseTier === 6 ? 3 : baseTier, 3));
+    umeItems = lightTanbuui.slice(0, Math.min(2, lightTanbuui.length));
+    umeTotal = umeItems.reduce(function(s, i) { return s + i.total; }, 0);
+  } else {
+    var mainPlan = selectedPlans[0];
+    var umeSafe = getSafePriceObj(mainPlan.data.plan, Math.max(baseTier === 6 ? 3 : baseTier, 3));
+    umeItems = [{ name: mainPlan.data.name, planId: mainPlan.id, sessions: umeSafe.sessions, total: umeSafe.total, monthly: umeSafe.monthly }];
+    umeTotal = umeItems[0].total;
+  }
+
+  // 特徴テキスト
+  var matsuFeatures = tanbuuiOnlyMode
+    ? [
+        tanbuuiHigeCount >= 3 ? 'ヒゲ全体プランで単部位よりお得' : tanbuuiBodyCount >= 3 ? '全身プランで単部位よりお得' : (adjustedMatsuItems[0] ? adjustedMatsuItems[0].sessions : 12) + '回で最大効果',
+        adjustedMatsuItems.length >= 2 ? 'セット割10%OFF適用' : '徹底プラン',
+        '選択' + tanbuuiTotal + 'パーツをカバー',
+      ].filter(Boolean).slice(0, 3)
+    : [
+        (adjustedMatsuItems[0] ? adjustedMatsuItems[0].sessions : 12) + '回で最大効果',
+        adjustedMatsuItems.length >= 2 ? 'セット割10%OFF適用' : '徹底ケアプラン',
+        adjustedMatsuItems.length > selectedPlans.length ? 'VIO追加で介護脱毛も対応' : '',
+        hasVio && ageGroup === 'senior' ? '介護脱毛にも対応' : '',
+        tanbuuiTotal > 0 ? '単部位' + tanbuuiTotal + 'パーツも含む' : '',
+      ].filter(Boolean).slice(0, 3);
+
+  var takeFeatures = tanbuuiOnlyMode
+    ? [
+        '選択' + tanbuuiTotal + 'パーツ×' + (takeItems[0] ? takeItems[0].sessions : baseTier) + '回',
+        takeHasSet ? 'セット割10%OFF適用' : 'コスパ最適',
+        'お客様の希望にピッタリ',
+      ]
+    : [
+        (takeItems[0] ? takeItems[0].sessions : baseTier) + '回でしっかり効果',
+        takeHasSet ? 'セット割10%OFF適用' : 'コスパ最適',
+        tanbuuiTotal > 0 ? '単部位' + tanbuuiTotal + 'パーツも含む' : 'あなたにぴったりのバランス',
+      ];
+
+  var umeFeatures = tanbuuiOnlyMode
+    ? [
+        'まずは' + (umeItems[0] ? umeItems[0].name : '主要パーツ') + 'から',
+        '効果を実感してから追加OK',
+        isStudent ? '学生さんにも始めやすい価格' : '気軽に始められる',
+      ]
+    : [
+        'まずは' + (umeItems[0] ? umeItems[0].name : '主要プラン') + 'からスタート',
+        '効果を実感してから追加OK',
+        isStudent ? '学生さんにも始めやすい価格' : '気軽に始められる',
+      ];
+
+  // おすすめ理由・将来価値・悩み解消度を生成
+  var matsuReason = generateReasonText('premium', concerns, ideals, hasHige, hasBody, hasVio, ageGroup, isStudent, isMarried);
+  var takeReason = generateReasonText('standard', concerns, ideals, hasHige, hasBody, hasVio, ageGroup, isStudent, isMarried);
+  var umeReason = generateReasonText('light', concerns, ideals, hasHige, hasBody, hasVio, ageGroup, isStudent, isMarried);
+
+  var matsuFuture = generateFutureValue('premium', hasHige, hasBody, hasVio, ageGroup);
+  var takeFuture = generateFutureValue('standard', hasHige, hasBody, hasVio, ageGroup);
+  var umeFuture = generateFutureValue('light', hasHige, hasBody, hasVio, ageGroup);
+
+  var matsuResolution = generateConcernResolution(concerns, 'premium', hasHige, hasBody, hasVio);
+  var takeResolution = generateConcernResolution(concerns, 'standard', hasHige, hasBody, hasVio);
+  var umeResolution = generateConcernResolution(concerns, 'light', hasHige, hasBody, hasVio);
+
+  return [
+    {
+      tier: 'premium', label: 'プレミアム', badge: '松',
+      color: '#92400E', bgColor: 'linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 40%, #FDE68A 100%)',
+      borderColor: '#F59E0B', icon: 'fa-crown',
+      description: '最大効果で徹底ケア',
+      items: adjustedMatsuItems, totalPrice: matsuTotal,
+      monthlyEstimate: calcMonthlyStr(matsuTotal), features: matsuFeatures,
+      isPremium: true, recommended: false,
+      reasonTitle: matsuReason.title, reasonText: matsuReason.text,
+      futureValue: matsuFuture.text, futureValueIcon: matsuFuture.icon,
+      concernResolution: matsuResolution,
+    },
+    {
+      tier: 'standard', label: 'スタンダード', badge: '竹',
+      color: '#2563EB', bgColor: '#F5FAFF',
+      borderColor: '#93C5FD', icon: 'fa-bullseye',
+      description: 'あなたに最適なプラン',
+      items: takeItems, totalPrice: takeTotal,
+      monthlyEstimate: calcMonthlyStr(takeTotal), features: takeFeatures,
+      isPremium: false, recommended: true,
+      reasonTitle: takeReason.title, reasonText: takeReason.text,
+      futureValue: takeFuture.text, futureValueIcon: takeFuture.icon,
+      concernResolution: takeResolution,
+    },
+    {
+      tier: 'light', label: 'ライト', badge: '梅',
+      color: '#059669', bgColor: '#F6FDF9',
+      borderColor: '#A7F3D0', icon: 'fa-seedling',
+      description: 'まずはここから始める',
+      items: umeItems, totalPrice: umeTotal,
+      monthlyEstimate: calcMonthlyStr(umeTotal), features: umeFeatures,
+      isPremium: false, recommended: false,
+      reasonTitle: umeReason.title, reasonText: umeReason.text,
+      futureValue: umeFuture.text, futureValueIcon: umeFuture.icon,
+      concernResolution: umeResolution,
+    },
+  ].filter(function(p) { return p.totalPrice > 0; });
+}
+
+function startAiAnalysis() {
+  // 分析アニメーション表示
+  const overlay = document.createElement('div');
+  overlay.className = 'analysis-overlay';
+  overlay.innerHTML = `<div class="analysis-box">
+    <div class="analysis-spinner"></div>
+    <div class="analysis-text" id="analysisText">データを分析中...</div>
+    <div class="analysis-step" id="analysisStep">お客様の情報を読み込んでいます</div>
+  </div>`;
+  document.body.appendChild(overlay);
+  
+  const steps = [
+    { text: 'データを分析中...', sub: 'お客様の情報を読み込んでいます' },
+    { text: '最適プランを算出中...', sub: '年齢・属性・希望部位から最適な組み合わせを計算' },
+    { text: '完了！', sub: 'おすすめプランが見つかりました' },
+  ];
+  let stepIdx = 0;
+  const interval = setInterval(() => {
+    stepIdx++;
+    if (stepIdx < steps.length) {
+      document.getElementById('analysisText').textContent = steps[stepIdx].text;
+      document.getElementById('analysisStep').textContent = steps[stepIdx].sub;
+    }
+    if (stepIdx >= steps.length) {
+      clearInterval(interval);
+      setTimeout(() => {
+        overlay.remove();
+        state.aiPlans = generateAiPlans();
+        state.showAiPlans = true;
+        state.selectedAiPlan = null;
+        render();
+        setTimeout(() => {
+          const planEl = document.querySelector('.plan-card');
+          if (planEl) planEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 300);
+      }, 500);
+    }
+  }, 800);
+}
+
+function selectAiPlan(idx) {
+  state.selectedAiPlan = idx;
+  showConfetti();
+  render();
+}
+
+function goToSummaryFromAi() {
+  var plan = state.aiPlans[state.selectedAiPlan];
+  if (plan && plan.items) {
+    // AIプランの内訳をstateに反映
+    plan.items.forEach(function(item) {
+      if (item.planId === 'hige' || item.planId === 'hige_full') {
+        state.higePlanType = 'full'; state.higeSessions = item.sessions;
+      } else if (item.planId === 'hige_3parts') {
+        state.higePlanType = '3parts'; state.higeSessions = item.sessions;
+      } else if (item.planId === 'zenshin') {
+        state.hasBodyInterest = true; state.bodyPlanType = 'zenshin'; state.bodySessions = item.sessions;
+      } else if (item.planId === 'vio' || item.planId === 'vio_oshiri') {
+        state.hasBodyInterest = true; state.bodyPlanType = 'vio_oshiri'; state.bodySessions = item.sessions;
+      } else if (item.planId === 'ude') {
+        // 腕セットは単部位として追加
+        if (!state.tanbuuiSelections.find(function(s) { return s.partLabel === '腕セット'; })) {
+          state.tanbuuiSelections.push({ categoryLabel: 'セット部位', partLabel: '腕セット', planId: 'ude_set', sessions: item.sessions, total: item.total });
+        }
+      } else if (item.planId === 'kahanshin') {
+        if (!state.tanbuuiSelections.find(function(s) { return s.partLabel === '下半身セット'; })) {
+          state.tanbuuiSelections.push({ categoryLabel: 'セット部位', partLabel: '下半身セット', planId: 'kahanshin_set', sessions: item.sessions, total: item.total });
+        }
+      }
+      // 全身+VIOセット
+      if (item.planId === 'zenshin_vio') {
+        state.hasBodyInterest = true; state.bodyPlanType = 'zenshin_vio'; state.bodySessions = item.sessions;
+      }
+      // 単部位（body_tanbuui）
+      if (item.planId === 'body_tanbuui') {
+        var partLabel = item.name.replace('（単部位）', '').trim();
+        if (!state.tanbuuiSelections.find(function(s) { return s.partLabel === partLabel; })) {
+          state.tanbuuiSelections.push({ categoryLabel: 'ボディ単部位', partLabel: partLabel, planId: 'body_tanbuui', sessions: item.sessions, total: item.total });
+        }
+      }
+      // ヒゲ単部位
+      if (item.planId === 'hige_tanbuui') {
+        var hPartLabel = item.name.replace('（単部位）', '').trim();
+        if (!state.tanbuuiSelections.find(function(s) { return s.partLabel === hPartLabel; })) {
+          state.tanbuuiSelections.push({ categoryLabel: 'ヒゲ単部位', partLabel: hPartLabel, planId: 'hige_tanbuui', sessions: item.sessions, total: item.total });
+        }
+      }
+    });
+  }
+  goToStep('summary');
+}
+
+function goToCustomize() {
+  if (state.desiredParts.includes('hige')) goToStep('hige_plan');
+  else if (state.desiredParts.includes('zenshin') || state.desiredParts.includes('vio')) goToStep('body_plan');
+  else goToStep('tanbuui');
+}
+
+function renderStepHigePlan() {
+  const plan = state.higePlanType === '3parts' ? HIGE_3PARTS : HIGE_FULL;
+  let html = `<div class="step-badge"><i class="fas fa-list-check"></i> STEP 10</div>
+    <div class="section-title"><i class="fas fa-list-check"></i> ${plan.name}の回数を選択</div>
+    <div class="section-subtitle">${plan.description}</div>`;
+  plan.prices.forEach(p => {
+    const sel = state.higeSessions === p.sessions ? 'selected' : '';
+    html += `<div class="select-card ${sel}" onclick="setState({higeSessions:${p.sessions}})">
+      <div class="select-card-icon" style="background:#DBEAFE;color:#2563EB"><i class="fas fa-calendar"></i></div>
+      <div class="select-card-content"><div class="select-card-label">${p.sessions}回プラン</div><div class="select-card-sub">${p.monthly ? '月々'+formatPrice(p.monthly)+'〜' : ''}</div></div>
+      <div style="font-size:16px;font-weight:900;color:#2563EB">${formatPrice(p.total)}</div></div>`;
+  });
+  if (state.higeSessions) {
+    html += `<div class="mt-4"><button class="btn btn-primary" onclick="goToStep('body_interest')"><i class="fas fa-arrow-right"></i> 次へ進む</button></div>`;
+  }
+  html += `<div class="mt-3"><button class="btn btn-back" onclick="goBack()"><i class="fas fa-arrow-left"></i> 戻る</button></div>`;
+  return html;
+}
+
+function renderStepBodyInterest() {
+  let html = `<div class="step-badge"><i class="fas fa-person"></i> STEP 11</div>
+    <div class="section-title"><i class="fas fa-person"></i> 全身・VIO脱毛にご興味は？</div>`;
+  const opts = [
+    { val: true, label: '興味あり', sub: 'セットプランをご案内します', icon: 'fa-circle-check', color: '#059669' },
+    { val: false, label: '今回はヒゲのみ', sub: '単部位の追加も可能です', icon: 'fa-circle-xmark', color: '#6B7280' },
+  ];
+  opts.forEach(opt => {
+    const sel = state.hasBodyInterest === opt.val && state.bodyInterestSet ? 'selected' : '';
+    html += `<div class="select-card ${sel}" onclick="setBodyInterest(${opt.val})">
+      <div class="select-card-icon" style="background:${opt.color}20;color:${opt.color}"><i class="fas ${opt.icon}"></i></div>
+      <div class="select-card-content"><div class="select-card-label">${opt.label}</div><div class="select-card-sub">${opt.sub}</div></div>
+      <div class="check"><i class="fas fa-check"></i></div></div>`;
+  });
+  if (state.bodyInterestSet) {
+    const next = state.hasBodyInterest ? 'body_plan' : 'tanbuui';
+    html += `<div class="mt-4"><button class="btn btn-primary" onclick="goToStep('${next}')"><i class="fas fa-arrow-right"></i> 次へ進む</button></div>`;
+  }
+  html += `<div class="mt-3"><button class="btn btn-back" onclick="goBack()"><i class="fas fa-arrow-left"></i> 戻る</button></div>`;
+  return html;
+}
+
+function renderStepBodyPlan() {
+  let html = `<div class="step-badge"><i class="fas fa-layer-group"></i> STEP 12</div>
+    <div class="section-title"><i class="fas fa-layer-group"></i> セットプランを選択</div>`;
+  const opts = [
+    { type: 'zenshin', plan: ZENSHIN },
+    { type: 'vio_oshiri', plan: VIO_OSHIRI },
+    { type: 'zenshin_vio', plan: ZENSHIN_VIO },
+  ];
+  opts.forEach(opt => {
+    const sel = state.bodyPlanType === opt.type ? 'selected' : '';
+    html += `<div class="select-card ${sel}" onclick="setState({bodyPlanType:'${opt.type}'})">
+      <div class="select-card-icon" style="background:#D1FAE5;color:#059669"><i class="fas ${opt.plan.icon}"></i></div>
+      <div class="select-card-content"><div class="select-card-label">${opt.plan.name}</div><div class="select-card-sub">${opt.plan.description}</div></div>
+      <div class="check"><i class="fas fa-check"></i></div></div>`;
+  });
+  if (state.bodyPlanType) {
+    const plan = opts.find(o => o.type === state.bodyPlanType).plan;
+    html += `<div class="divider"></div><div class="section-subtitle">回数を選択してください</div>`;
+    plan.prices.forEach(p => {
+      const sel = state.bodySessions === p.sessions ? 'selected' : '';
+      html += `<div class="select-card ${sel}" onclick="setState({bodySessions:${p.sessions}})">
+        <div class="select-card-icon" style="background:#DBEAFE;color:#2563EB"><i class="fas fa-calendar"></i></div>
+        <div class="select-card-content"><div class="select-card-label">${p.sessions}回プラン</div><div class="select-card-sub">${p.monthly ? '月々'+formatPrice(p.monthly)+'〜' : ''}</div></div>
+        <div style="font-size:16px;font-weight:900;color:#2563EB">${formatPrice(p.total)}</div></div>`;
+    });
+  }
+  if (state.bodySessions) {
+    html += `<div class="mt-4"><button class="btn btn-primary" onclick="goToStep('tanbuui')"><i class="fas fa-arrow-right"></i> 次へ進む</button></div>`;
+  }
+  html += `<div class="mt-3"><button class="btn btn-back" onclick="goBack()"><i class="fas fa-arrow-left"></i> 戻る</button></div>`;
+  return html;
+}
+
+function renderStepTanbuui() {
+  let html = `<div class="step-badge"><i class="fas fa-crosshairs"></i> STEP 13</div>
+    <div class="section-title"><i class="fas fa-crosshairs"></i> 単部位プランの追加</div>
+    <div class="section-subtitle">気になる部位を個別に追加できます（任意）</div>`;
+  TANBUUI_CATEGORIES.forEach(cat => {
+    html += `<div class="tanbuui-cat"><div class="tanbuui-cat-title"><i class="fas ${cat.icon}"></i> ${cat.category}</div>`;
+    cat.plans.forEach((p, pi) => {
+      const existing = state.tanbuuiSelections.find(s => s.partLabel === p.label);
+      html += `<div class="tanbuui-item"><div class="tanbuui-item-left"><span style="font-size:13px;font-weight:500">${p.label}</span></div>
+        <div class="tanbuui-sessions">`;
+      p.plan.prices.forEach(pr => {
+        const active = existing && existing.sessions === pr.sessions ? 'active' : '';
+        html += `<button class="${active}" onclick="toggleTanbuuiSelection('${p.label}','${p.plan.id}',${pr.sessions},${pr.total},'${cat.category}')">${pr.sessions}回<br><span style="font-size:10px">${formatPrice(pr.total)}</span></button>`;
+      });
+      html += `</div></div>`;
+    });
+    html += `</div>`;
+  });
+  if (state.tanbuuiSelections.length > 0) {
+    const total = state.tanbuuiSelections.reduce((s, t) => s + t.total, 0);
+    html += `<div class="card" style="background:#F0F9FF;border-color:#BFDBFE"><div style="font-size:13px;font-weight:700;color:#1E3A8A;margin-bottom:4px">選択中の単部位</div>`;
+    state.tanbuuiSelections.forEach(s => {
+      html += `<div style="display:flex;justify-content:space-between;font-size:12px;padding:2px 0"><span>${s.partLabel}（${s.sessions}回）</span><span style="font-weight:700">${formatPrice(s.total)}</span></div>`;
+    });
+    html += `<div class="divider"></div><div style="display:flex;justify-content:space-between;font-weight:700"><span>単部位合計</span><span style="color:#2563EB">${formatPrice(total)}</span></div></div>`;
+  }
+  html += `<div class="mt-4"><button class="btn btn-primary" onclick="goToStep('summary')"><i class="fas fa-clipboard-check"></i> 最終確認へ</button></div>`;
+  html += `<div class="mt-3"><button class="btn btn-back" onclick="goBack()"><i class="fas fa-arrow-left"></i> 戻る</button></div>`;
+  return html;
+}
+
+function renderStepSummary() {
+  const totals = calcTotals();
+  let html = `<div class="step-badge"><i class="fas fa-clipboard-check"></i> STEP 14</div>
+    <div class="section-title"><i class="fas fa-clipboard-check"></i> プラン最終確認</div>`;
+  html += `<table class="summary-table"><thead><tr><th>プラン</th><th>回数</th><th>金額</th></tr></thead><tbody>`;
+  if (state.otameshiType) {
+    const label = state.otameshiType === 1 ? 'ヒゲお試し1回' : 'ヒゲお試し3回';
+    const price = state.otameshiType === 1 ? 980 : 7800;
+    html += `<tr><td><span class="badge badge-orange">お試し</span> ${label}</td><td>${state.otameshiType}回</td><td>${formatPrice(price)}</td></tr>`;
+  }
+  if (state.higePlanType && state.higeSessions) {
+    const plan = state.higePlanType === '3parts' ? HIGE_3PARTS : HIGE_FULL;
+    html += `<tr><td><span class="badge badge-blue">ヒゲ</span> ${plan.name}</td><td>${state.higeSessions}回</td><td>${formatPrice(getTotalPrice(plan, state.higeSessions))}</td></tr>`;
+  }
+  if (state.hasBodyInterest && state.bodyPlanType && state.bodySessions) {
+    let plan = state.bodyPlanType === 'zenshin' ? ZENSHIN : state.bodyPlanType === 'vio_oshiri' ? VIO_OSHIRI : ZENSHIN_VIO;
+    html += `<tr><td><span class="badge badge-green">ボディ</span> ${plan.name}</td><td>${state.bodySessions}回</td><td>${formatPrice(getTotalPrice(plan, state.bodySessions))}</td></tr>`;
+  }
+  state.tanbuuiSelections.forEach(s => {
+    html += `<tr><td><span class="badge badge-orange">単部位</span> ${s.partLabel}</td><td>${s.sessions}回</td><td>${formatPrice(s.total)}</td></tr>`;
+  });
+  if (totals.discount > 0) {
+    html += `<tr><td colspan="2" class="discount"><i class="fas fa-tag"></i> セット割引（10%OFF）</td><td class="discount">-${formatPrice(totals.discount)}</td></tr>`;
+  }
+  html += `<tr class="total-row"><td colspan="2">合計（税込）</td><td>${formatPrice(totals.grand)}</td></tr>`;
+  html += `</tbody></table>`;
+  html += `<div class="mt-4"><button class="btn btn-green" onclick="goToStep('confirm_dial')"><i class="fas fa-phone"></i> 申込前確認へ</button></div>`;
+  html += `<div class="mt-3"><button class="btn btn-back" onclick="goBack()"><i class="fas fa-arrow-left"></i> 戻る</button></div>`;
+  return html;
+}
+
+function renderStepConfirmDial() {
+  const totals = calcTotals();
+  return `<div class="step-badge"><i class="fas fa-phone"></i> STEP 15</div>
+    <div class="section-title"><i class="fas fa-phone"></i> 申込前の最終確認</div>
+    <div class="card" style="background:#F6FDF9;border-color:#A7F3D0">
+      <div class="card-header"><div class="card-icon green"><i class="fas fa-check-circle"></i></div><div class="card-title">ご契約内容の確認</div></div>
+      <div class="card-desc">合計金額: <b style="font-size:20px;color:#2563EB">${formatPrice(totals.grand)}</b><br><br>
+      上記の内容でお申し込みを進めてよろしいですか？<br>ご不明な点がございましたらお気軽にお申し付けください。</div>
+    </div>
+    <div class="card"><div class="card-header"><div class="card-icon blue"><i class="fas fa-credit-card"></i></div><div class="card-title">お支払い方法</div></div>
+      <div class="card-desc">・クレジットカード<br>・分割払い（月々払い）<br>・現金<br>・デビットカード</div></div>
+    <div class="mt-4"><button class="btn btn-green" onclick="alert('お申し込みありがとうございます！\\nカウンセラーが契約手続きをご案内いたします。')"><i class="fas fa-check"></i> 申込を確定する</button></div>
+    <div class="mt-3"><button class="btn btn-secondary" onclick="resetAll()"><i class="fas fa-rotate-left"></i> 最初からやり直す</button></div>
+    <div class="mt-3"><button class="btn btn-back" onclick="goBack()"><i class="fas fa-arrow-left"></i> 戻る</button></div>`;
+}
+
+// ===== EVENT HANDLERS =====
+function selectAge(id, group) {
+  state.ageId = id; state.ageGroup = group;
+  render();
+}
+function selectAttribute(id) {
+  state.attribute = id;
+  state.isStudent = id === 'student';
+  state.isMarried = id === 'married';
+  render();
+}
+function toggleConcern(id) {
+  const idx = state.concerns.indexOf(id);
+  if (idx >= 0) state.concerns.splice(idx, 1); else state.concerns.push(id);
+  render();
+}
+function toggleIdeal(id) {
+  const idx = state.ideals.indexOf(id);
+  if (idx >= 0) state.ideals.splice(idx, 1); else state.ideals.push(id);
+  render();
+}
+function toggleDesiredPart(id) {
+  const idx = state.desiredParts.indexOf(id);
+  if (idx >= 0) state.desiredParts.splice(idx, 1); else state.desiredParts.push(id);
+  state.showAiPlans = false; state.selectedAiPlan = null; state.aiPlans = null;
+  render();
+}
+function toggleTanbuuiPart(label) {
+  const idx = state.selectedTanbuuiParts.indexOf(label);
+  if (idx >= 0) state.selectedTanbuuiParts.splice(idx, 1); else state.selectedTanbuuiParts.push(label);
+  state.showAiPlans = false; state.selectedAiPlan = null; state.aiPlans = null;
+  render();
+}
+function toggleTanbuuiSelection(label, planId, sessions, total, category) {
+  const idx = state.tanbuuiSelections.findIndex(s => s.partLabel === label);
+  if (idx >= 0 && state.tanbuuiSelections[idx].sessions === sessions) {
+    state.tanbuuiSelections.splice(idx, 1);
+  } else {
+    if (idx >= 0) state.tanbuuiSelections.splice(idx, 1);
+    state.tanbuuiSelections.push({ categoryLabel: category, partLabel: label, planId, sessions, total });
+  }
+  render();
+}
+function setBodyInterest(val) {
+  state.hasBodyInterest = val; state.bodyInterestSet = true;
+  render();
+}
+function setState(updates) {
+  Object.assign(state, updates);
+  render();
+}
+
+// ===== MAIN RENDER =====
+function render() {
+  renderProgressBar();
+  const container = document.getElementById('stepsContainer');
+  let html = '';
+  switch (state.currentStep) {
+    case 'intro': html = renderStepIntro(); break;
+    case 'concerns': html = renderStepConcerns(); break;
+    case 'esthe_vs_medical': html = renderStepEstheVsMedical(); break;
+    case 'clear_pro': html = renderStepClearPro(); break;
+    case 'body_parts_explain': html = renderStepBodyPartsExplain(); break;
+    case 'hige_area': html = renderStepHigeArea(); break;
+    case 'otameshi': html = renderStepOtameshi(); break;
+    case 'simulator': html = renderStepSimulator(); break;
+    case 'desired_parts': html = renderStepDesiredParts(); break;
+    case 'hige_plan': html = renderStepHigePlan(); break;
+    case 'body_interest': html = renderStepBodyInterest(); break;
+    case 'body_plan': html = renderStepBodyPlan(); break;
+    case 'tanbuui': html = renderStepTanbuui(); break;
+    case 'summary': html = renderStepSummary(); break;
+    case 'confirm_dial': html = renderStepConfirmDial(); break;
+    default: html = '<p>Unknown step</p>';
+  }
+  container.innerHTML = `<div class="step active">${html}</div>`;
+  
+  // Floating summary
+  const totals = calcTotals();
+  const floatEl = document.getElementById('floatingSummary');
+  if (totals.grand > 0 && ['hige_plan','body_interest','body_plan','tanbuui'].includes(state.currentStep)) {
+    floatEl.style.display = 'block';
+    document.getElementById('floatingTotal').textContent = formatPrice(totals.grand);
+  } else {
+    floatEl.style.display = 'none';
+  }
+}
+
+// ===== INIT =====
+render();
+</script>
+</body>
+</html>
